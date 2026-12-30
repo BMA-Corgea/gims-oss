@@ -75,6 +75,11 @@ app = FastAPI(title="GIMS GUI + Orchestration")
 from core.errors import register_error_handlers
 register_error_handlers(app)
 
+# ─── There is no sign-in, so a write from another website's page is refused here, once
+#     for every route.
+from api.cross_site import RefuseCrossSiteWrites
+app.add_middleware(RefuseCrossSiteWrites)
+
 def resource_path(rel_path: str) -> Path:
     """Get absolute path to resource, works for dev and PyInstaller bundle."""
     if getattr(sys, 'frozen', False):
