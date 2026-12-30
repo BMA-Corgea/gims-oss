@@ -12,7 +12,7 @@ import shutil
 from api import i_o
 
 from ._router import log
-from .paths import _cfg_root, _now_utc, _backups_root
+from .paths import _cfg_root, _now_utc, _backups_root, _project_backups
 from .fsio import _save_json_s3
 from .models import Schedule
 
@@ -107,9 +107,10 @@ def _compute_next_run(s: Schedule, from_time: Optional[datetime] = None) -> date
 def _apply_retention(project: str, keep_last: Optional[int]):
     if not keep_last or keep_last <= 0:
         return
-    root = _backups_root() / project
+    root = _project_backups(project)
     if not root.exists():
         return
+    real_root = _backups_root().resolve() / project
     entries: List[Tuple[str, Path]] = []
     for dated in sorted(root.iterdir(), reverse=True):
         if not dated.is_dir():
@@ -117,6 +118,8 @@ def _apply_retention(project: str, keep_last: Optional[int]):
         for bdir in sorted(dated.iterdir(), reverse=True):
             if not bdir.is_dir():
                 continue
+            if bdir.resolve() != real_root / dated.name / bdir.name:
+                continue  # reached through a link: not this project's backup to delete
             entries.append((f"{dated.name}/{bdir.name}", bdir))
     if len(entries) <= keep_last:
         return
