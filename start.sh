@@ -9,7 +9,8 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
 
-APP_HOST="${GIMS_HOST:-127.0.0.1}"
+export GIMS_HOST="${GIMS_HOST:-127.0.0.1}"  # exported: GIMS then answers only to this address
+APP_HOST="$GIMS_HOST"
 APP_PORT="${GIMS_PORT:-8100}"
 PY="${PYTHON:-python3}"
 

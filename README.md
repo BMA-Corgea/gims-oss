@@ -82,7 +82,7 @@ git clone https://github.com/BMA-Corgea/gims-oss
 cd gims-oss
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m uvicorn api.app:app --host 127.0.0.1 --port 8100
+GIMS_HOST=127.0.0.1 python -m uvicorn api.app:app --host 127.0.0.1 --port 8100
 ```
 
 Then open <http://127.0.0.1:8100/> — you land on the launcher. No login required. Pick the

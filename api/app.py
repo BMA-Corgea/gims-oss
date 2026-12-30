@@ -75,8 +75,8 @@ app = FastAPI(title="GIMS GUI + Orchestration")
 from core.errors import register_error_handlers
 register_error_handlers(app)
 
-# ─── There is no sign-in, so a write from another website's page is refused here, once
-#     for every route.
+# ─── There is no sign-in, so a write from another website's page is refused here, once for
+#     every route. So is a request to an address that isn't GIMS's own, when GIMS_HOST is set.
 from api.cross_site import RefuseCrossSiteWrites
 app.add_middleware(RefuseCrossSiteWrites)
 
