@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from typing import Optional
 import uuid
 
+from core.errors import AppError
 from api.i_o import load_local_layout_map
 from api.manifest.resolver import resolve_path  # RDS-aware resolver
 
@@ -33,8 +34,15 @@ def _projects_root() -> Path:
     except Exception:
         return _repo_root() / _layout_name()
 
+def _project_folder(root: Path, project_name: str) -> Path:
+    """<root>/<project>, for one plain folder name: `..` or `a/b` would lead somewhere else."""
+    if not project_name.strip(". ") or Path(project_name).name != project_name:
+        raise AppError("INVALID_PROJECT_NAME", f"'{project_name}' is not a project name", status=400,
+                       details={"project": project_name})
+    return root / project_name
+
 def _project_path(project_name: str) -> Path:
-    return _projects_root() / project_name
+    return _project_folder(_projects_root(), project_name)
 
 def _backups_root() -> Path:
     """
@@ -45,6 +53,9 @@ def _backups_root() -> Path:
         return resolve_path(Path(), "backups_root")
     except Exception:
         return _repo_root() / "backups"
+
+def _project_backups(project_name: str, base: Optional[Path] = None) -> Path:
+    return _project_folder(base or _backups_root(), project_name)
 
 def _cfg_root() -> Path:
     # Simple JSON-backed config store (used for schedules)
@@ -64,6 +75,5 @@ def _new_id(prefix: str = "") -> str:
     return (prefix + uuid.uuid4().hex[:12]).lower()
 
 def _dated_backup_dir(project: str, backup_id: str, base: Optional[Path] = None) -> Path:
-    base = base or _backups_root()
     d = _now_utc()
-    return _ensure_dir(base / project / f"{d:%Y-%m-%d}" / backup_id)
+    return _ensure_dir(_project_backups(project, base) / f"{d:%Y-%m-%d}" / backup_id)

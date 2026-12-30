@@ -16,7 +16,7 @@ from core.errors import AppError
 from api import i_o
 
 from ._router import router, log
-from .paths import _project_path, _backups_root, _dated_backup_dir
+from .paths import _project_path, _project_backups, _dated_backup_dir
 from .fsio import _sha256_file, _save_json_s3, _read_json_s3
 from .local_capture import _collect_sqlite_artifacts, _zip_project_tree
 from .pg_dump import _collect_pg_artifacts
@@ -49,7 +49,7 @@ def list_projects():
 # ──────────────────────────────────────────────────────────────────────────────
 @router.get("/backups")
 def list_backups(project: str = Query(..., description="Project name under /projects")):
-    root = _backups_root() / project
+    root = _project_backups(project)
     if not root.exists():
         return {"project": project, "backups": []}
     entries = []

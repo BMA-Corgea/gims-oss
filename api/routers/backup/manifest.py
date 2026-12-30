@@ -10,7 +10,7 @@ from typing import Optional, Tuple
 from core.errors import AppError
 
 from ._router import log
-from .paths import _new_id, _now_iso, _backups_root
+from .paths import _new_id, _now_iso, _project_backups
 from .fsio import _sha256_file, _write_text, _read_json_s3
 
 
@@ -48,7 +48,7 @@ def _write_checksums_txt(folder: Path, manifest: dict):
         _write_text(folder / "checksums.txt", "\n".join(lines) + "\n")
 
 def _find_backup_dir(project: str, backup_id: str, base: Optional[Path] = None) -> Path | None:
-    root = (base or _backups_root()) / project
+    root = _project_backups(project, base)
     if not root.exists():
         return None
     for dated in sorted(root.iterdir()):
